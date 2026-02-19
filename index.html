@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>BLACK•PANTHER | 101% safe</title>
+    <!-- Google Fonts: bold modern sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #000;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* live canvas background */
+        #networkCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            z-index: 0;
+            will-change: transform;
+        }
+
+        .dashboard {
+            position: relative;
+            z-index: 5;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            gap: 1.5rem;
+            pointer-events: auto;
+            animation: dashboardFade 0.9s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        @keyframes dashboardFade {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            flex: 0 0 260px;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            border: 1px solid rgba(200, 30, 30, 0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7), 0 0 25px rgba(255, 0, 0, 0.5) inset;
+            padding: 2rem 1.2rem;
+            height: fit-content;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform, box-shadow;
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(130deg, #ff8a8a, #ff3838);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px #ff4d4d, 0 0 40px #f00;
+            transition: text-shadow 0.3s ease;
+        }
+
+        .logo:hover {
+            text-shadow: 0 0 30px #ff6666, 0 0 70px #ff0000;
+        }
+
+        /* Animated dark green safety tagline */
+        .safe-tagline {
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+            color: #00cc66;
+            background: rgba(0, 50, 0, 0.3);
+            padding: 0.5rem 0.8rem;
+            border-radius: 3rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #00aa44;
+            backdrop-filter: blur(4px);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 20px #00aa44, 0 0 5px #00ff80 inset;
+            animation: greenPulse 2s infinite ease-in-out;
+            will-change: box-shadow, text-shadow;
+        }
+
+        @keyframes greenPulse {
+            0% { box-shadow: 0 0 15px #00aa44, 0 0 5px #00ff80 inset; text-shadow: 0 0 8px #00ffaa; }
+            50% { box-shadow: 0 0 30px #00ff88, 0 0 15px #00ffaa inset; text-shadow: 0 0 18px #aaffaa; }
+            100% { box-shadow: 0 0 15px #00aa44, 0 0 5px #00ff80 inset; text-shadow: 0 0 8px #00ffaa; }
+        }
+
+        .discord-glow {
+            background: rgba(88, 101, 242, 0.2);
+            border: 1.5px solid #5865f2;
+            border-radius: 3rem;
+            padding: 0.8rem 1rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px #5865f2, 0 0 15px #5865f2 inset;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            margin-bottom: 1rem;
+            cursor: pointer;
+            border: none;
+            will-change: transform, box-shadow, background;
+        }
+
+        .discord-glow:hover {
+            background: #5865f2;
+            box-shadow: 0 0 50px #5f6cff, 0 0 20px #a5b4ff inset;
+            transform: scale(1.02) translateY(-2px);
+        }
+
+        .whatsapp-btn {
+            background: rgba(37, 211, 102, 0.2);
+            border: 1.5px solid #25D366;
+            border-radius: 3rem;
+            padding: 0.8rem 1rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px #25D366, 0 0 15px #25D366 inset;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            margin-bottom: 2.2rem;
+            cursor: pointer;
+            border: none;
+            will-change: transform, box-shadow, background;
+        }
+
+        .whatsapp-btn:hover {
+            background: #25D366;
+            box-shadow: 0 0 50px #2ecc71, 0 0 20px #a5ffb4 inset;
+            transform: scale(1.02) translateY(-2px);
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255, 70, 70, 0.4);
+            border-radius: 3rem;
+            padding: 1rem 0.8rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #ddd;
+            backdrop-filter: blur(8px);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            text-align: center;
+            letter-spacing: 0.5px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.4);
+            will-change: transform, box-shadow, background, border-color;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.02);
+            background: rgba(200, 0, 0, 0.3);
+            border-color: #ff8888;
+            box-shadow: 0 0 25px #ff4f4f;
+        }
+
+        .nav-btn.active {
+            background: rgba(180, 0, 0, 0.4);
+            border-color: #ff4f4f;
+            color: white;
+            box-shadow: 0 0 30px #ff4444, 0 0 15px #ff8888 inset;
+            text-shadow: 0 0 15px white;
+        }
+
+        .main-panel {
+            flex: 1;
+            background: rgba(10, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 80, 80, 0.3);
+            padding: 2rem 2rem;
+            box-shadow: 0 25px 50px -8px black, 0 0 30px rgba(255, 0, 0, 0.4);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+            will-change: box-shadow;
+        }
+
+        .section {
+            display: none;
+            animation: slideFade 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        .section.active-section {
+            display: block;
+        }
+
+        @keyframes slideFade {
+            0% { opacity: 0.2; transform: translateX(25px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .glass-card {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 60, 60, 0.5);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            box-shadow: 0 20px 30px -10px black, 0 0 40px rgba(255, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            will-change: transform, box-shadow, border-color;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 2rem;
+            padding: 2px;
+            background: radial-gradient(circle at 30% 30%, #ff5e5e, #f00);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.7;
+            transition: opacity 0.3s ease, filter 0.3s ease;
+            filter: blur(1px);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 30px 40px -8px #410000, 0 0 80px #ff0000;
+            border-color: #ff8888;
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+            filter: blur(4px);
+            animation: borderPulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes borderPulse {
+            0% { opacity: 0.8; filter: blur(3px); }
+            50% { opacity: 1; filter: blur(6px); }
+            100% { opacity: 0.8; filter: blur(3px); }
+        }
+
+        .package-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #ffb3b3, #ff5e5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+            text-shadow: 0 0 20px #ff4d4d;
+            transition: text-shadow 0.3s ease;
+        }
+
+        .glass-card:hover .package-title {
+            text-shadow: 0 0 30px #ff8080, 0 0 50px #f00;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        .feature-list li {
+            padding: 0.25rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .feature-list li:hover {
+            transform: translateX(4px);
+        }
+
+        .feature-list li::before {
+            content: "✅";
+            color: #ff4d4d;
+            font-weight: bold;
+            filter: drop-shadow(0 0 5px #f00);
+            transition: filter 0.2s ease;
+        }
+
+        .feature-list li:hover::before {
+            filter: drop-shadow(0 0 10px #ff8080);
+        }
+
+        .price-row {
+            font-weight: 700;
+            background: rgba(255, 30, 30, 0.15);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #ff7777;
+            width: fit-content;
+            font-size: 1.1rem;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+            transition: box-shadow 0.3s ease, background 0.3s ease, transform 0.2s ease;
+            will-change: transform, box-shadow;
+        }
+
+        .price-row:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #ff4d4d;
+            background: rgba(255, 60, 60, 0.25);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff0f0, #ffa0a0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px #ff4d4d;
+            animation: titleGlow 3s infinite alternate ease-in-out;
+        }
+
+        @keyframes titleGlow {
+            0% { text-shadow: 0 0 20px #ff4d4d, 0 0 40px #f00; }
+            100% { text-shadow: 0 0 40px #ff8080, 0 0 80px #ff0000; }
+        }
+
+        .buy-now-btn {
+            background: rgba(0,0,0,0.6);
+            border: 2px solid #ff4f4f;
+            border-radius: 3rem;
+            padding: 1rem 0.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            margin-top: 0.8rem;
+            box-shadow: 0 0 30px #f33, 0 0 15px #f33 inset;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px white;
+            will-change: transform, box-shadow, background;
+        }
+
+        .buy-now-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease-out, height 0.4s ease-out;
+        }
+
+        .buy-now-btn:active::after {
+            width: 400px;
+            height: 400px;
+        }
+
+        .buy-now-btn:hover {
+            background: #ff2a2a;
+            border-color: white;
+            box-shadow: 0 0 70px #ff4f4f, 0 0 30px #ff4f4f inset;
+            transform: scale(1.02) translateY(-2px);
+        }
+
+        .separator {
+            margin: 0.5rem 0;
+            border-top: 1px dashed #ff4f4f;
+            box-shadow: 0 0 10px #f00;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover .separator {
+            box-shadow: 0 0 20px #ff8080;
+        }
+
+        /* popup modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            will-change: opacity;
+        }
+
+        .modal-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: rgba(20, 0, 0, 0.8);
+            backdrop-filter: blur(24px);
+            border: 1px solid #ff5e5e;
+            border-radius: 3rem;
+            padding: 3rem 3rem;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 120px #ff0000, 0 0 40px #f00 inset;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .welcome-text span {
+            display: inline-block;
+            animation: textReveal 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+            transform: translateY(40px);
+            opacity: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-shadow: 0 0 30px #ff4d4d;
+        }
+
+        @keyframes textReveal {
+            0% { transform: translateY(40px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            background: rgba(0,0,0,0.5);
+            border: 1.5px solid #ff5e5e;
+            padding: 1rem 2.2rem;
+            border-radius: 4rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            box-shadow: 0 0 20px #f00;
+            will-change: transform, box-shadow, background;
+        }
+
+        .modal-btn.primary {
+            background: #ff2a2a;
+            border-color: white;
+            box-shadow: 0 0 40px red;
+        }
+
+        .modal-btn:hover {
+            background: #ff4f4f;
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 0 60px #ff4f4f;
+        }
+
+        /* ----- DYNAMIC & BIGGER CLOSE BUTTON (updated) ----- */
+        .close-modal {
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ff5e5e;
+            border-radius: 4rem;
+            padding: 0.9rem 2.5rem;
+            font-weight: 700;
+            font-size: 1.3rem;        /* larger text */
+            color: white;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            box-shadow: 0 0 25px #f00;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: auto;
+            min-width: 180px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            will-change: transform, box-shadow, background;
+        }
+
+        .close-modal:hover {
+            background: #ff2a2a;
+            border-color: white;
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 0 50px #ff4f4f, 0 0 20px #ff8888 inset;
+            color: white;
+        }
+
+        .close-modal:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 800px) {
+            .dashboard { flex-direction: column; }
+            .sidebar { flex: auto; width: 100%; padding: 1.5rem; }
+            .nav-menu { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+            .nav-btn { flex: 1 0 auto; max-width: 200px; }
+            .discord-glow { margin-bottom: 1rem; }
+            .whatsapp-btn { margin-bottom: 1.5rem; }
+        }
+
+        @media (max-width: 500px) {
+            .main-panel { padding: 1.5rem 1rem; }
+            .card-grid { grid-template-columns: 1fr; }
+            .close-modal { font-size: 1.2rem; padding: 0.8rem 2rem; min-width: 150px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Live particle canvas -->
+    <canvas id="networkCanvas"></canvas>
+
+    <!-- modal popup -->
+    <div class="modal-overlay" id="entryModal">
+        <div class="modal-content">
+            <div class="welcome-text">
+                <span>⚡ BLACK PANTHER</span><br>
+                <span style="animation-delay:0.15s">☠️ FATHER OF ALL HACKERS ☠️</span>
+            </div>
+            <p style="margin: 1.5rem 0; color: #f0b0b0;">dominate every lobby</p>
+            <div class="modal-buttons">
+                <button class="modal-btn primary" id="modalBuyBtn">✨ BUY PANEL</button>
+                <button class="modal-btn" id="modalCloseBtn">BROWSE</button>
+            </div>
+            <!-- bigger dynamic close button -->
+            <button class="close-modal" id="modalCloseText">close ✕</button>
+        </div>
+    </div>
+
+    <!-- main dashboard layout -->
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">☠️ BLACK•PANTHER CHEATS ☠️</div>
+            <!-- Animated dark green safety tagline -->
+            <div class="safe-tagline">101% MAIN ID SAFE - FOR MOBILE & PC BOTH</div>
+
+            <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none; display: block;">
+                <button class="discord-glow">⚡ Join Discord ⚡</button>
+            </a>
+            <a href="https://wa.me/8801310163196" target="_blank" style="text-decoration: none; display: block;">
+                <button class="whatsapp-btn">📱 WhatsApp Contact</button>
+            </a>
+            <div class="nav-menu">
+                <button class="nav-btn active" id="pcPanelBtn">🖥️ PC PANEL</button>
+                <button class="nav-btn" id="mobilePanelBtn">📱 MOBILE PANEL</button>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <!-- PC SECTION -->
+            <div class="section active-section" id="pcSection">
+                <h1 class="section-title">⚡ AIMBOT PANELS — PC</h1>
+                <div class="card-grid">
+                    <!-- CARD 1: AIMBOT PANEL -->
+                    <div class="glass-card">
+                        <div class="package-title">AIMBOT PANEL</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">Only For Headshot</div>
+                        <div class="price-row">7 Day $2 / 199 Tk</div>
+                        <div class="price-row">Per 1 OBB Update $5 / 499 Tk</div>
+                        <div class="price-row">Lifetime $10 / 999 Tk</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>85%-90% Head Rate</li><li>55%-75% Neck Rate</li><li>Enemy Location</li><li>Key Bind System</li><li>Auto Update System</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                    <!-- CARD 2: TWIST BASIC PANEL -->
+                    <div class="glass-card">
+                        <div class="package-title">BLACK BASIC PANEL</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">Aimbot + Sniper Function</div>
+                        <div class="price-row">7 Day $4 / 399 Tk</div>
+                        <div class="price-row">Per 1 OBB Update $8 / 799 Tk</div>
+                        <div class="price-row">Lifetime $18 / 1800 Tk</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>Aimbot Function</li><li>Sniper Function</li><li>Location Function</li><li>Key Bind System</li><li>Auto Update System</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                    <!-- CARD 3: PREMIUM PANEL -->
+                    <div class="glass-card">
+                        <div class="package-title">PREMIUM PANEL</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">For All Functions</div>
+                        <div class="price-row">7 Day $5 / 499 Tk</div>
+                        <div class="price-row">Per 1 OBB Update $10 / 999 Tk</div>
+                        <div class="price-row">Lifetime $25 / 2499 Tk</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>Aimbot Function</li><li>Sniper Function</li><li>Brutal Function</li><li>Location Function</li><li>Auto Update System</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                    <!-- CARD 4: STREAMS PANEL -->
+                    <div class="glass-card">
+                        <div class="package-title">STREAMER PANEL</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">For Tournament Players</div>
+                        <div class="price-row">7 Day $6 / 599 Tk</div>
+                        <div class="price-row">Per 1 OBB Update $15 / 1499 Tk</div>
+                        <div class="price-row">Lifetime $35 / 3499 Tk</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>Control From Mobile</li><li>90% Head Rate</li><li>Streamer ESP</li><li>Hide from PC</li><li>Auto Update System</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                    <!-- CARD 5: UID BYPASS PANEL -->
+                    <div class="glass-card">
+                        <div class="package-title">UID BYPASS PANEL</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">Emulator Hide</div>
+                        <div class="price-row">7 Day $4 / 399 Tk</div>
+                        <div class="price-row">1 Month $6 / 599 Tk</div>
+                        <div class="price-row">Per 1 OBB Update $11 / 1 BYPASS</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>Emulator Bypass</li><li>PC To Mobile Convert</li><li>Remove Hacker</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                    <!-- CARD 6: AIMBOT + BYPASS -->
+                    <div class="glass-card">
+                        <div class="package-title">AIMBOT + BYPASS</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">Emulator Hide + Headshot</div>
+                        <div class="price-row">7 Day $6 / 599 Tk</div>
+                        <div class="price-row">1 Month $9 / 899 Tk</div>
+                        <div class="price-row">Per 1 OBB Update $16 / 1599 Tk</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>Headshot + Location</li><li>PC To Mobile Convert</li><li>Remove Hacker</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MOBILE SECTION -->
+            <div class="section" id="mobileSection">
+                <h1 class="section-title">📱 MOBILE PANELS</h1>
+                <div class="card-grid">
+                    <!-- Android aimbot -->
+                    <div class="glass-card">
+                        <div class="package-title">AIMBOT PANEL FOR ANDROID</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">Only For Headshot</div>
+                        <div class="price-row">1 Month $20 / 2500 Tk</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>85%-90% Head Rate</li><li>55%-75% Neck Rate</li><li>Enemy Location</li><li>Key Bind System</li><li>Auto Update System</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                    <!-- iPhone aimbot -->
+                    <div class="glass-card">
+                        <div class="package-title">AIMBOT PANEL FOR IPHONE (IOS)</div>
+                        <div style="font-weight:600; color:#ffa0a0; text-shadow:0 0 10px #f00;">Only For Headshot</div>
+                        <div class="price-row">1 Month $25 / 3000 Tk</div>
+                        <div style="font-weight:800; margin-top:5px; text-shadow:0 0 10px #f00;">PANEL FEATURES :</div>
+                        <ul class="feature-list">
+                            <li>85%-90% Head Rate</li><li>55%-75% Neck Rate</li><li>Enemy Location</li><li>Key Bind System</li><li>Auto Update System</li>
+                        </ul>
+                        <div class="separator"></div>
+                        <a href="https://discord.gg/cZC5pSub" target="_blank" style="text-decoration: none;"><button class="buy-now-btn">NOW BUY PANEL</button></a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- ULTRA-SMOOTH LIVE BACKGROUND CANVAS ----------
+            const canvas = document.getElementById('networkCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const PARTICLE_COUNT = 160;
+            const CONNECT_DIST = 0.17;
+            const REPEL_RADIUS = 0.23;
+            const REPEL_STRENGTH = 2.5;
+            const MAX_SPEED = 1.0;
+            const GLOW_SIZE = 32;
+            const LINE_WIDTH = 1.6;
+
+            let width, height;
+            let particles = [];
+            let mouse = { x: 0.5, y: 0.5, active: false };
+            let lastTimestamp = 0;
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random();
+                    this.y = Math.random();
+                    this.vx = (Math.random() - 0.5) * 1.4;
+                    this.vy = (Math.random() - 0.5) * 1.4;
+                    this.radius = 3 + Math.random() * 8;
+                    this.hue = 0 + Math.random() * 12;
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+            }
+            initParticles();
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            function updateMouseFromClient(clientX, clientY) {
+                let rawX = clientX;
+                let rawY = clientY;
+                rawX = Math.min(window.innerWidth, Math.max(0, rawX));
+                rawY = Math.min(window.innerHeight, Math.max(0, rawY));
+                mouse.x = rawX / window.innerWidth;
+                mouse.y = rawY / window.innerHeight;
+                mouse.active = true;
+            }
+
+            window.addEventListener('mousemove', (e) => {
+                updateMouseFromClient(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseleave', () => { mouse.active = false; });
+            window.addEventListener('touchend', () => { mouse.active = false; });
+            window.addEventListener('touchcancel', () => { mouse.active = false; });
+            window.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches.length > 0) {
+                    updateMouseFromClient(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+
+            function updateParticles(dt) {
+                if (dt > 0.05) dt = 0.05;
+
+                if (mouse.active) {
+                    const mx = mouse.x;
+                    const my = mouse.y;
+                    const repelSq = REPEL_RADIUS * REPEL_RADIUS;
+                    for (let p of particles) {
+                        const dx = p.x - mx;
+                        const dy = p.y - my;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq < repelSq && distSq > 0.00001) {
+                            const dist = Math.sqrt(distSq);
+                            const force = (REPEL_RADIUS - dist) / REPEL_RADIUS * REPEL_STRENGTH * dt;
+                            const normX = dx / dist;
+                            const normY = dy / dist;
+                            p.vx += normX * force;
+                            p.vy += normY * force;
+                        }
+                    }
+                }
+
+                for (let p of particles) {
+                    p.vx += (Math.random() - 0.5) * 0.09 * dt;
+                    p.vy += (Math.random() - 0.5) * 0.09 * dt;
+                    const sp = Math.hypot(p.vx, p.vy);
+                    if (sp > MAX_SPEED) {
+                        p.vx = (p.vx / sp) * MAX_SPEED;
+                        p.vy = (p.vy / sp) * MAX_SPEED;
+                    }
+                }
+
+                for (let p of particles) {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    if (p.x < 0) { p.x = 0; p.vx = -p.vx; }
+                    if (p.x > 1) { p.x = 1; p.vx = -p.vx; }
+                    if (p.y < 0) { p.y = 0; p.vy = -p.vy; }
+                    if (p.y > 1) { p.y = 1; p.vy = -p.vy; }
+                }
+            }
+
+            function drawBackground() {
+                const grad = ctx.createRadialGradient(width/2, height/2, 10, width/2, height/2, Math.max(width, height)*0.8);
+                grad.addColorStop(0, '#3a0000');
+                grad.addColorStop(0.6, '#100000');
+                grad.addColorStop(1, '#000000');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            function drawScene() {
+                if (!width || !height) return;
+                drawBackground();
+
+                const sx = particles.map(p => p.x * width);
+                const sy = particles.map(p => p.y * height);
+                const alphaStep = 0.05;
+                const lineGroups = {};
+                const maxDist = CONNECT_DIST;
+                const n = particles.length;
+
+                for (let i = 0; i < n; i++) {
+                    for (let j = i+1; j < n; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx*dx + dy*dy);
+                        if (dist < maxDist) {
+                            let alpha = 1 - (dist / maxDist);
+                            const key = (Math.round(alpha / alphaStep) * alphaStep).toFixed(2);
+                            if (!lineGroups[key]) lineGroups[key] = [];
+                            lineGroups[key].push([sx[i], sy[i], sx[j], sy[j]]);
+                        }
+                    }
+                }
+
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ff4d4d';
+                ctx.lineWidth = LINE_WIDTH;
+                for (const [alphaStr, lines] of Object.entries(lineGroups)) {
+                    ctx.globalAlpha = parseFloat(alphaStr) * 1.2;
+                    ctx.strokeStyle = '#ff5a5a';
+                    ctx.beginPath();
+                    for (const [x1,y1,x2,y2] of lines) {
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                    }
+                    ctx.stroke();
+                }
+
+                for (let i = 0; i < n; i++) {
+                    const p = particles[i];
+                    const hue = p.hue || 0;
+                    ctx.shadowBlur = GLOW_SIZE;
+                    ctx.shadowColor = `hsl(${hue}, 100%, 65%)`;
+                    ctx.fillStyle = `hsl(${hue}, 95%, 70%)`;
+                    ctx.beginPath();
+                    ctx.arc(sx[i], sy[i], p.radius, 0, Math.PI*2);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1.0;
+            }
+
+            function animate(now) {
+                if (!lastTimestamp) { lastTimestamp = now; requestAnimationFrame(animate); return; }
+                const dt = (now - lastTimestamp) / 1000;
+                updateParticles(dt);
+                drawScene();
+                lastTimestamp = now;
+                requestAnimationFrame(animate);
+            }
+            requestAnimationFrame(animate);
+
+            // ---------- MODAL AND SECTION SWITCHING ----------
+            const modal = document.getElementById('entryModal');
+            const modalBuy = document.getElementById('modalBuyBtn');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+            const modalCloseText = document.getElementById('modalCloseText');
+
+            function openModal() { modal.classList.add('show'); }
+            function closeModal() { modal.classList.remove('show'); }
+
+            window.addEventListener('load', () => { setTimeout(openModal, 300); });
+
+            modalBuy.addEventListener('click', () => {
+                window.open('https://discord.gg/cZC5pSub', '_blank');
+                closeModal();
+            });
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalCloseText.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+            const pcBtn = document.getElementById('pcPanelBtn');
+            const mobileBtn = document.getElementById('mobilePanelBtn');
+            const pcSection = document.getElementById('pcSection');
+            const mobileSection = document.getElementById('mobileSection');
+
+            function setActive(section) {
+                pcBtn.classList.remove('active');
+                mobileBtn.classList.remove('active');
+                pcSection.classList.remove('active-section');
+                mobileSection.classList.remove('active-section');
+                if (section === 'pc') {
+                    pcBtn.classList.add('active');
+                    pcSection.classList.add('active-section');
+                } else {
+                    mobileBtn.classList.add('active');
+                    mobileSection.classList.add('active-section');
+                }
+            }
+            pcBtn.addEventListener('click', () => setActive('pc'));
+            mobileBtn.addEventListener('click', () => setActive('mobile'));
+        })();
+    </script>
+</body>
+</html>
